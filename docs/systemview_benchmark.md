@@ -71,3 +71,28 @@ The capture helper writes a recording, Events CSV, and context CSV under `traces
 - Report valid sample count, minimum, maximum, mean, median, sample standard deviation, P95, and P99. Plot a histogram, latency versus sample index, and a box plot for each metric.
 - Measure elapsed time across the marker interval. With complete context transitions, intersect that interval with control-thread execution and nested ISR intervals to estimate CPU time and preemption. Distinguish the ready-to-run interval from time blocked on input. Leave portions unclassified when events are missing or the timing boundaries cannot support the distinction.
 - Record trace configuration when comparing runs. Instrumentation adds work on the measured paths. Compare traced and untraced scope runs under the same conditions to estimate the effect.
+
+## Controller-only control processing
+
+Use the `bench-synthetic-rc` snippet alongside `systemview-latency` when
+there is no receiver. Apply the [Zephyr IMU patch](imu_acquisition_instrumentation.md#reproduce-and-capture)
+before building.
+
+```sh
+west build -b mr_vmu_tropic/mimxrt1064 -d build-systemview-synthetic-rc \
+  -S systemview-latency -S bench-synthetic-rc .
+west flash -d build-systemview-synthetic-rc --runner jlink
+```
+
+After each real IMU acquisition, the input boundary supplies fresh synthetic
+channels with centered sticks, minimum throttle, the arm switch low, and Acro
+selected. The bench build skips both motor-test overrides and the normal output
+path sends disarmed DShot frames. SystemView identifies this variant as
+`RDD2 Synthetic RC`. To return to a receiver-based setup, flash a build without
+the bench snippet.
+
+Pair `CONTROL_PROCESSING_S` and `CONTROL_PROCESSING_E` by `arg0`. The interval
+covers elapsed time from the end of input acquisition through the normal
+controller and motor mixer, including any preemption between the markers.
+The controller uses its disarmed behavior, including controller resets.
+Receiver processing and real radio link latency are outside this benchmark.

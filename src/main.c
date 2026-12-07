@@ -349,6 +349,7 @@ int main(void) {
       rdd2_rate_controller_reset(&g_rate_controller);
     }
 
+#ifndef CONFIG_RDD2_BENCH_SYNTHETIC_RC
     if (rdd2_motor_test_get(&ctx->motors)) {
       motor_signal_timestamp_ns =
           rdd2_motor_output_write_all(&ctx->motors, true, true);
@@ -364,6 +365,8 @@ int main(void) {
                      motor_signal_timestamp_ns);
       continue;
     }
+
+#endif
 
     if (!ctx->status.imu_ok || ctx->rc_stale) {
       motor_signal_timestamp_ns =

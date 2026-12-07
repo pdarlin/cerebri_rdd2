@@ -29,6 +29,13 @@ config RDD2_SYSTEMVIEW_LATENCY
       Record named latency events for IMU acquisition, control processing,
       and DShot output when recording a bench trace.
 
+config RDD2_BENCH_SYNTHETIC_RC
+    bool "Use fixed disarmed RC input for the latency benchmark"
+    depends on RDD2_SYSTEMVIEW_LATENCY
+    help
+      Supply fixed Acro inputs without a receiver. Skip motor test
+      overrides so the benchmark always sends disarmed motor commands.
+
 rsource "subsys/Kconfig"
 rsource "drivers/Kconfig"
 

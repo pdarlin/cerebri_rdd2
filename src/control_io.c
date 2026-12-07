@@ -72,10 +72,21 @@ void rdd2_control_input_wait(rdd2_vec3f_t *gyro, rdd2_vec3f_t *accel,
 			     rdd2_control_status_t *status, float *dt,
 			     uint64_t *imu_interrupt_timestamp_ns)
 {
+	status->imu_ok = rdd2_imu_stream_wait_next(gyro, accel, dt, imu_interrupt_timestamp_ns);
+#ifdef CONFIG_RDD2_BENCH_SYNTHETIC_RC
+	/* AETR centered except throttle low, arm low, and Acro selected. */
+	*rc = (rdd2_rc_channels_t){
+		.ch0 = 1500, .ch1 = 1500, .ch2 = 1000, .ch3 = 1500,
+		.ch4 = 1000, .ch5 = 1000,
+	};
+	status->rc_stamp_ms = k_uptime_get();
+	status->rc_valid = true;
+	status->rc_link_quality = 0;
+#else
 	bool rc_valid;
 
-	status->imu_ok = rdd2_imu_stream_wait_next(gyro, accel, dt, imu_interrupt_timestamp_ns);
 	status->rc_link_quality = rdd2_rc_input_link_quality_get(DEVICE_DT_GET(RC_NODE));
 	rdd2_rc_input_latest_get(rc, &status->rc_stamp_ms, &rc_valid);
 	status->rc_valid = rc_valid;
+#endif
 }

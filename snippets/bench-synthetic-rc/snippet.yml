@@ -1,0 +1,5 @@
+name: bench-synthetic-rc
+boards:
+  mr_vmu_tropic/mimxrt1064:
+    append:
+      EXTRA_CONF_FILE: bench-synthetic-rc.conf
