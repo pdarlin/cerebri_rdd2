@@ -35,7 +35,7 @@ The ICM45686 FIFO interrupt enters `icm45686_gpio_callback()` and `icm45686_even
 | DShot software launch | `DSHOT_SUBMISSION_START` at the handoff of computed values to motor output | `DSHOT_HW_START` at the first active-channel `SHIFTBUF` write for that frame | Includes software preparation through hardware launch. Use the first wire edge after the inter-frame gap for a scope comparison and the physical frame endpoint for transmission duration. |
 | IMU to motor launch | Accepted IMU callback | Corresponding frame's `DSHOT_HW_START` | Report only when a sample or FIFO batch can be traced through decode, control-cycle selection, and output. |
 
-The six custom markers and their CSV analyzer are pending. The baseline can measure ISR durations and ready-to-run scheduling delay. Use the existing J7 and scope markers for physical output timing until the SystemView boundaries are implemented.
+The six custom markers are enabled by the `systemview-latency` snippet. The baseline predates those markers and supports ISR durations and ready-to-run scheduling delay. See the [IMU acquisition instrumentation record](imu_acquisition_instrumentation.md) for the Zephyr patch, opt-in build, and [CSV analyzer](../tools/analyze_systemview_latency.py). Use J7 and the scope for electrical output timing.
 
 For instrumentation, make tracing opt-in and preserve the GPIO markers. Use Zephyr's existing SystemView named-event facility or register a module with a non-conflicting event range. Include sequence IDs across asynchronous stages and carry the selected sample ID through to output for end-to-end timing. Keep logging and allocation out of the measured paths. Account for failed submissions, discarded FIFO samples, bypass paths, duplicate boundaries, and trace loss.
 

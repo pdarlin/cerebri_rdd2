@@ -7,6 +7,13 @@
 #include <zephyr/device.h>
 #include <zephyr/kernel.h>
 
+#ifdef CONFIG_RDD2_SYSTEMVIEW_LATENCY
+#include <zephyr/tracing/tracing.h>
+
+/* The RDD2 control thread sets this before its synchronous output call. */
+extern uint32_t rdd2_dshot_trace_sequence;
+#endif
+
 #define LOG_MODULE_NAME nxp_flexio_dshot
 #include <fsl_clock.h>
 #include <fsl_flexio.h>
@@ -308,6 +315,9 @@ static void nxp_flexio_dshot_hw_trigger(const struct device *dev)
 	struct nxp_flexio_child *child = (struct nxp_flexio_child *)(config->child);
 	struct nxp_flexio_dshot_channel_config *dshot_info;
 	uint64_t cycles = 0U;
+#ifdef CONFIG_RDD2_SYSTEMVIEW_LATENCY
+	bool first_write = true;
+#endif
 
 	FLEXIO_ClearTimerStatusFlags(flexio_base, data->dshot_timer_mask);
 	if (sensor_clock_get_cycles(&cycles) == 0) {
@@ -326,6 +336,13 @@ static void nxp_flexio_dshot_hw_trigger(const struct device *dev)
 		if (dshot_info->init && dshot_info->data_seg1 != 0) {
 			flexio_base->SHIFTBUF[child->res.shifter_index[channel]] =
 				dshot_info->data_seg1;
+#ifdef CONFIG_RDD2_SYSTEMVIEW_LATENCY
+			if (first_write) {
+				first_write = false;
+				sys_trace_named_event("DSHOT_HW_START", rdd2_dshot_trace_sequence,
+						      channel);
+			}
+#endif
 		}
 	}
 

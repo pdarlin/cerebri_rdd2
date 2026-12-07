@@ -1,0 +1,88 @@
+diff --git a/drivers/sensor/tdk/icm45686/icm45686.h b/drivers/sensor/tdk/icm45686/icm45686.h
+index 170d1a57b76..4dac0e1e416 100644
+--- a/drivers/sensor/tdk/icm45686/icm45686.h
++++ b/drivers/sensor/tdk/icm45686/icm45686.h
+@@ -131,6 +131,9 @@ struct icm45686_stream {
+ 	} settings;
+ 	struct {
+ 		uint64_t timestamp;
++#ifdef CONFIG_RDD2_SYSTEMVIEW_LATENCY
++		uint32_t trace_sequence;
++#endif
+ 		uint8_t int_status;
+ 		struct {
+ 			bool drdy: 1;
+diff --git a/drivers/sensor/tdk/icm45686/icm45686_stream.c b/drivers/sensor/tdk/icm45686/icm45686_stream.c
+index 3740def0c9e..069a9b100cb 100644
+--- a/drivers/sensor/tdk/icm45686/icm45686_stream.c
++++ b/drivers/sensor/tdk/icm45686/icm45686_stream.c
+@@ -11,6 +11,11 @@
+ #include <zephyr/rtio/rtio.h>
+ #include <zephyr/sys/atomic.h>
+ #include <zephyr/sys/check.h>
++#ifdef CONFIG_RDD2_SYSTEMVIEW_LATENCY
++#include <zephyr/tracing/tracing.h>
++
++static atomic_t acquisition_trace_sequence;
++#endif
+ 
+ #if DT_HAS_COMPAT_ON_BUS_STATUS_OKAY(invensense_icm45686, i3c)
+ #include <zephyr/drivers/i3c.h>
+@@ -99,6 +104,10 @@ static inline void icm45686_stream_result(const struct device *dev, int result)
+ 	const struct icm45686_config *cfg = dev->config;
+ 	struct rtio_iodev_sqe *iodev_sqe = data->stream.iodev_sqe;
+ 
++#ifdef CONFIG_RDD2_SYSTEMVIEW_LATENCY
++	uint32_t trace_sequence = data->stream.data.trace_sequence;
++#endif
++
+ 	(void)atomic_set(&data->stream.state, ICM45686_STREAM_OFF);
+ 	memset(&data->stream.data, 0, sizeof(data->stream.data));
+ 	data->stream.iodev_sqe = NULL;
+@@ -107,8 +116,19 @@ static inline void icm45686_stream_result(const struct device *dev, int result)
+ 		/** Clear config-set so next submission re-configures the IMU */
+ 		memset(&data->stream.settings, 0, sizeof(data->stream.settings));
+ 		(void)gpio_pin_interrupt_configure_dt(&cfg->int_gpio, GPIO_INT_DISABLE);
++#ifdef CONFIG_RDD2_SYSTEMVIEW_LATENCY
++		if (trace_sequence != 0U) {
++			sys_trace_named_event("IMU_ACQUISITION_ERROR", trace_sequence,
++					      (uint32_t)-result);
++		}
++#endif
+ 		rtio_iodev_sqe_err(iodev_sqe, result);
+ 	} else {
++#ifdef CONFIG_RDD2_SYSTEMVIEW_LATENCY
++		if (trace_sequence != 0U) {
++			sys_trace_named_event("IMU_ACQUISITION_END", trace_sequence, 0);
++		}
++#endif
+ 		rtio_iodev_sqe_ok(iodev_sqe, 0);
+ 	}
+ }
+@@ -185,7 +205,7 @@ static void icm45686_event_handler(const struct device *dev)
+ {
+ 	struct icm45686_data *data = dev->data;
+ 	const struct icm45686_config *cfg = dev->config;
+-	const struct sensor_read_config *read_cfg = data->stream.iodev_sqe->sqe.iodev->data;
++	const struct sensor_read_config *read_cfg;
+ 	uint8_t val = 0;
+ 	uint64_t cycles;
+ 	int err;
+@@ -215,6 +235,17 @@ static void icm45686_event_handler(const struct device *dev)
+ 		return;
+ 	}
+ 
++#ifdef CONFIG_RDD2_SYSTEMVIEW_LATENCY
++	uint32_t trace_sequence = (uint32_t)atomic_inc(&acquisition_trace_sequence) + 1U;
++
++	if (trace_sequence == 0U) {
++		trace_sequence = (uint32_t)atomic_inc(&acquisition_trace_sequence) + 1U;
++	}
++	data->stream.data.trace_sequence = trace_sequence;
++	sys_trace_named_event("IMU_ACQUISITION_START", trace_sequence, 0);
++#endif
++	read_cfg = data->stream.iodev_sqe->sqe.iodev->data;
++
+ 	err = sensor_clock_get_cycles(&cycles);
+ 	if (err) {
+ 		LOG_ERR("Failed to get timestamp: %d", err);

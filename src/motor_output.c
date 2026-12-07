@@ -78,6 +78,12 @@ static uint16_t motor_to_dshot(float normalized, bool armed) {
   return (uint16_t)(DSHOT_MIN + (clamped * span) + 0.5f);
 }
 
+#ifdef CONFIG_RDD2_SYSTEMVIEW_LATENCY
+#include <zephyr/tracing/tracing.h>
+
+uint32_t rdd2_dshot_trace_sequence;
+#endif
+
 static uint64_t motor_output_trigger_and_timestamp(void) {
 #if defined(CONFIG_RDD2_DSHOT) && !defined(CONFIG_RDD2_LOCKSTEP)
   const struct device *const dshot_dev = DEVICE_DT_GET(MOTOR_NODE);
@@ -121,6 +127,9 @@ bool rdd2_motor_output_ready(void) {
 
 uint64_t rdd2_motor_output_write_all(const rdd2_motor_values_t *motors,
                                      bool armed, bool test_mode) {
+#ifdef CONFIG_RDD2_SYSTEMVIEW_LATENCY
+  sys_trace_named_event("DSHOT_SUBMISSION_START", ++rdd2_dshot_trace_sequence, 0);
+#endif
   float min_output = (armed && !test_mode) ? RDD2_MOTOR_IDLE_THROTTLE : 0.0f;
   rdd2_motor_values_t applied = {0};
   rdd2_motor_raw_t raw = {0};
@@ -161,6 +170,9 @@ uint64_t rdd2_motor_output_write_all(const rdd2_motor_values_t *motors,
 
 uint64_t rdd2_motor_output_write_all_raw(const rdd2_motor_raw_t *raw,
                                          bool test_mode) {
+#ifdef CONFIG_RDD2_SYSTEMVIEW_LATENCY
+  sys_trace_named_event("DSHOT_SUBMISSION_START", ++rdd2_dshot_trace_sequence, 0);
+#endif
   rdd2_motor_values_t applied = {0};
   rdd2_motor_raw_t clamped = {0};
   const uint16_t *raw_values = rdd2_topic_motor_raw_data_const(raw);

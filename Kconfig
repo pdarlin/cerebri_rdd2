@@ -21,6 +21,14 @@ config RDD2_GPIO_TIMING
       Bench instrumentation enabled by the gpio-timing snippet. The output
       is high from input acquisition return through cycle finalization.
 
+config RDD2_SYSTEMVIEW_LATENCY
+    bool "Trace RDD2 bench latency in SystemView"
+    depends on BOARD_MR_VMU_TROPIC_MIMXRT1064 && !RDD2_LOCKSTEP
+    depends on SEGGER_SYSTEMVIEW && RDD2_DSHOT
+    help
+      Record named latency events for IMU acquisition, control processing,
+      and DShot output when recording a bench trace.
+
 rsource "subsys/Kconfig"
 rsource "drivers/Kconfig"
 

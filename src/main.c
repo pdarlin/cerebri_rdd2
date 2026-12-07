@@ -14,6 +14,10 @@
 #include "topic_bus.h"
 #include "gpio_timing.h"
 
+#ifdef CONFIG_RDD2_SYSTEMVIEW_LATENCY
+#include <zephyr/tracing/tracing.h>
+#endif
+
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -239,6 +243,10 @@ int main(void) {
     rdd2_control_input_wait(&ctx->gyro, &ctx->accel, &ctx->rc, &ctx->status,
                             &ctx->dt, &imu_interrupt_timestamp_ns);
     rdd2_gpio_timing_begin();
+#ifdef CONFIG_RDD2_SYSTEMVIEW_LATENCY
+    static uint32_t control_trace_sequence;
+    sys_trace_named_event("CONTROL_PROCESSING_START", ++control_trace_sequence, 0);
+#endif
     ctx->now_ms = k_uptime_get();
 #if defined(CONFIG_RDD2_LOCKSTEP)
     /*
@@ -393,6 +401,9 @@ int main(void) {
         rdd2_rate_pid_integrate(ctx->throttle_input, ctx->status.armed),
         &ctx->rate_cmd);
     rdd2_mix_quad_x(ctx->throttle_cmd, &ctx->rate_cmd, &ctx->motors);
+#ifdef CONFIG_RDD2_SYSTEMVIEW_LATENCY
+    sys_trace_named_event("CONTROL_PROCESSING_END", control_trace_sequence, 0);
+#endif
     motor_signal_timestamp_ns =
         rdd2_motor_output_write_all(&ctx->motors, ctx->status.armed, false);
     finalize_cycle(ctx, imu_interrupt_timestamp_ns, motor_signal_timestamp_ns);
