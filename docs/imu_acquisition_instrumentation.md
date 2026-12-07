@@ -89,9 +89,14 @@ that attempt.
 A subsequent verified reflash and two-second direct J-Link RTT capture
 produced a SystemView event export. The pinned build's encoder truncated
 names to 20 characters, and the analyzer now accepts those wire names.
-The trace contained 535 valid IMU pairs (median 84.973 µs, P95 117.100 µs)
-and 537 valid DShot launch pairs (median 17.978 µs, P95 39.331 µs).
-It contained 21 overflow events, so use those values as a bench check.
+
+| Measurement | Valid pairs | Median | P95 |
+| --- | ---: | ---: | ---: |
+| IMU acquisition | 535 | 84.973 µs | 117.100 µs |
+| DShot software launch | 537 | 17.978 µs | 39.331 µs |
+| Control processing | 0 | — | — |
+
+The trace contained 21 overflow events, so use these values as a bench check.
 All 538 recorded control starts lacked the corresponding mixer-completion
 marker. A valid IMU and fresh RC input are required to reach the mixer in
 the normal loop. The capture did not establish which bypass condition
