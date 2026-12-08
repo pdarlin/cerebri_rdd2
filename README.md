@@ -254,3 +254,8 @@ Important assumptions:
   the airframe wiring before flight.
 - Rumoca-generated control artifacts are build outputs and should not be
   committed or hand-edited; update the Modelica source and regenerate instead.
+
+## Timing research
+
+- [Final CogniPilot and Betaflight oscilloscope comparison](docs/timing/final-oscilloscope-comparison.md)
+- [Betaflight FlexIO DShot600 implementation on MR-VMU-Tropic](docs/timing/betaflight-flexio-dshot.md)
