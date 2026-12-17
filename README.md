@@ -259,3 +259,8 @@ Important assumptions:
 
 - [Final CogniPilot and Betaflight oscilloscope comparison](docs/timing/final-oscilloscope-comparison.md)
 - [Betaflight FlexIO DShot600 implementation on MR-VMU-Tropic](docs/timing/betaflight-flexio-dshot.md)
+
+
+## Fall 2026 Sensors and Drivers
+
+[Branch guide, measurements, reproduction and Spring 2027 handoff](docs/vip/README.md).
