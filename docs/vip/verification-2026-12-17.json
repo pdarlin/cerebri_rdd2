@@ -1,0 +1,61 @@
+{
+  "firmware": "cerebri",
+  "audit_date": "2026-12-17",
+  "build": "passed",
+  "hardware_actions": "none",
+  "artifacts": [
+    {
+      "file": "zephyr/zephyr.elf",
+      "bytes": 6047884,
+      "sha256": "81379892442b93d64a7939856d2052ff26e1be84884b14637a478bce575e0272"
+    },
+    {
+      "file": "zephyr/zephyr.bin",
+      "bytes": 331216,
+      "sha256": "72dae6d6e34f8cff812aab27a2decda56f93a4477cab99dd4eede25d098b8b4d"
+    }
+  ],
+  "source_pin": "dc97bd462498d3cb18b00986079eb6817bdce125",
+  "board": "mr_vmu_tropic/mimxrt1064",
+  "snippet": "gpio-timing",
+  "zephyr_pin": "bf19ff6eb2cff5aac91242af56b514273cdf9a94",
+  "zephyr_version_file": "4.4.99",
+  "sdk": "1.0.1",
+  "gcc": "14.3.0",
+  "host_checks_passed": 2,
+  "instrumented_stream_translation_units": 1,
+  "zephyr_driver_checkout_unchanged": true,
+  "lpspi_dma_enabled": false,
+  "local_modelica_edits_preserved": true,
+  "clean_modelica_codegen": [
+    {
+      "model": "Vehicles.Rdd2.Controller",
+      "clean_pin_codegen_matches_built_files": true,
+      "outputs": [
+        {
+          "file": "Vehicles_Rdd2_Controller.c",
+          "sha256": "e2c2e0d5e1c6143242918f8f83d43bdf7cd4ad90ca778dca5ad84d482897a956"
+        },
+        {
+          "file": "Vehicles_Rdd2_Controller.h",
+          "sha256": "9a45a5565fbb50a43159c8db7faa35676faace2cef3a1f6757c8b5592cd0d23e"
+        }
+      ]
+    },
+    {
+      "model": "Estimation.ComplementaryAttitude",
+      "clean_pin_codegen_matches_built_files": true,
+      "outputs": [
+        {
+          "file": "Estimation_ComplementaryAttitude.c",
+          "sha256": "29e54d899e9986ed3244eca97b03888e89242121c8149b28cbdb3666d904d107"
+        },
+        {
+          "file": "Estimation_ComplementaryAttitude.h",
+          "sha256": "5c5a21892c578a4a67d39b6788bf6b090c319ff6ce08e89703ac6ceaa1dfa6f5"
+        }
+      ]
+    }
+  ],
+  "limitations": "Rebuilt GPIO v2 only. No new scope/trace capture, flash or electrical validation. Default-disabled build remains historical evidence."
+}
