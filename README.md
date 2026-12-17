@@ -254,3 +254,8 @@ Important assumptions:
   the airframe wiring before flight.
 - Rumoca-generated control artifacts are build outputs and should not be
   committed or hand-edited; update the Modelica source and regenerate instead.
+
+
+## Fall 2026 Sensors and Drivers
+
+[Branch guide, measurements, reproduction and Spring 2027 handoff](docs/vip/README.md).
